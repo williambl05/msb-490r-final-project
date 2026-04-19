@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Itinera — AI Trip Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf7f2;
+    --bg-alt: #ffffff;
+    --ink: #1a2233;
+    --ink-soft: #556079;
+    --ink-mute: #8a94a8;
+    --accent: #e05b3b;
+    --accent-soft: #f6a17e;
+    --accent-dark: #b8401f;
+    --sky: #4a78c9;
+    --sand: #f3e6d3;
+    --line: #e8e1d6;
+    --card: #ffffff;
+    --shadow-sm: 0 1px 2px rgba(22, 30, 46, 0.06), 0 2px 6px rgba(22, 30, 46, 0.04);
+    --shadow-md: 0 4px 10px rgba(22, 30, 46, 0.06), 0 12px 24px rgba(22, 30, 46, 0.08);
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .serif { font-family: 'Fraunces', Georgia, serif; }
+
+  /* ---------- Header ---------- */
+  header.site {
+    padding: 20px 28px;
+    border-bottom: 1px solid var(--line);
+    background: rgba(251, 247, 242, 0.85);
+    backdrop-filter: saturate(1.2) blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand-mark {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fbd89b, var(--accent) 65%, var(--accent-dark));
+    box-shadow: inset -4px -4px 8px rgba(0,0,0,0.12);
+  }
+  .brand small {
+    font-family: 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-mute);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    display: block;
+    line-height: 1;
+  }
+  .key-status {
+    font-size: 12.5px;
+    color: var(--ink-mute);
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 500;
+  }
+  .key-status .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #c1c7d1;
+    transition: background 0.25s;
+  }
+  .key-status.ok .dot { background: #22c55e; }
+
+  button.linkish {
+    background: none; border: none; color: var(--sky);
+    cursor: pointer; font-weight: 500; font-family: inherit;
+    font-size: 13px; text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero {
+    padding: 60px 28px 40px;
+    max-width: 1080px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin: 0 0 14px;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero p.lead {
+    font-size: 17px;
+    color: var(--ink-soft);
+    max-width: 560px;
+    margin: 0 auto;
+  }
+
+  /* ---------- Card ---------- */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 28px 80px;
+  }
+
+  /* ---------- Form ---------- */
+  form#tripForm {
+    padding: 28px;
+    margin-bottom: 28px;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px 22px;
+  }
+  @media (max-width: 720px) {
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field.full { grid-column: 1 / -1; }
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    width: 100%;
+    padding: 11px 13px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fdfbf7;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(224, 91, 59, 0.15);
+  }
+  textarea { resize: vertical; min-height: 60px; }
+
+  .chips {
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px;
+    font-size: 13.5px;
+    font-weight: 500;
+    background: #fdfbf7;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+    color: var(--ink-soft);
+  }
+  .chip:hover { border-color: var(--accent-soft); color: var(--ink); }
+  .chip.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  .submit-row {
+    margin-top: 26px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 12px 22px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: inherit;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform 0.05s, box-shadow 0.15s, background 0.15s;
+    border: 1px solid transparent;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 2px 0 var(--accent-dark);
+  }
+  .btn-primary:hover { background: #d4502f; }
+  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-ghost {
+    background: transparent;
+    color: var(--ink-soft);
+    border: 1px solid var(--line);
+  }
+  .btn-ghost:hover { color: var(--ink); background: #f6f0e6; }
+
+  /* ---------- Modal (API key) ---------- */
+  .backdrop {
+    position: fixed; inset: 0;
+    background: rgba(22, 30, 46, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .backdrop.open { display: flex; }
+  .modal {
+    background: #fff;
+    max-width: 480px;
+    width: 100%;
+    padding: 30px;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-md);
+  }
+  .modal h2 {
+    margin: 0 0 6px;
+    font-family: 'Fraunces', serif;
+    font-size: 24px;
+  }
+  .modal p { color: var(--ink-soft); font-size: 14.5px; margin: 0 0 18px; }
+  .modal ol {
+    padding-left: 20px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    margin: 0 0 18px;
+  }
+  .modal ol li { margin-bottom: 6px; }
+  .modal a { color: var(--sky); }
+
+  /* ---------- Loading ---------- */
+  .loading {
+    padding: 80px 30px;
+    text-align: center;
+    color: var(--ink-soft);
+  }
+  .pin {
+    display: inline-block;
+    width: 40px; height: 40px;
+    position: relative;
+    margin-bottom: 18px;
+  }
+  .pin::after {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: 50% 50% 50% 0;
+    background: var(--accent);
+    transform: rotate(-45deg);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .pin::before {
+    content: '';
+    position: absolute;
+    left: 50%; bottom: -6px;
+    transform: translateX(-50%);
+    width: 18px; height: 6px;
+    background: rgba(0,0,0,0.12);
+    border-radius: 50%;
+    animation: shadow 1.2s ease-in-out infinite;
+  }
+  @keyframes bounce {
+    0%, 100% { transform: rotate(-45deg) translateY(0); }
+    50% { transform: rotate(-45deg) translateY(-10px); }
+  }
+  @keyframes shadow {
+    0%, 100% { transform: translateX(-50%) scale(1); opacity: 0.3; }
+    50% { transform: translateX(-50%) scale(0.6); opacity: 0.15; }
+  }
+  .loading-message {
+    font-size: 15px;
+    min-height: 1.5em;
+    transition: opacity 0.3s;
+  }
+
+  /* ---------- Itinerary result ---------- */
+  #result { margin-top: 8px; }
+  .result-header {
+    padding: 30px 32px 26px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(135deg, #fdf5eb 0%, #faebd7 100%);
+    border-top-left-radius: var(--radius);
+    border-top-right-radius: var(--radius);
+  }
+  .result-header h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 32px;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+  .result-header .overview {
+    color: var(--ink-soft);
+    font-size: 15.5px;
+    margin: 8px 0 0;
+    max-width: 680px;
+  }
+  .meta-row {
+    display: flex; flex-wrap: wrap; gap: 18px;
+    margin-top: 16px;
+    font-size: 13px;
+    color: var(--ink-soft);
+  }
+  .meta-row .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-weight: 500;
+  }
+
+  .days {
+    padding: 10px 0;
+  }
+  .day {
+    padding: 24px 32px;
+    border-bottom: 1px solid var(--line);
+    animation: slideIn 0.45s ease backwards;
+  }
+  .day:last-child { border-bottom: none; }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .day-head {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 14px;
+  }
+  .day-num {
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .day-num small {
+    display: block;
+    font-family: 'Inter', sans-serif;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+    margin-bottom: 2px;
+  }
+  .day-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .day-cost {
+    margin-left: auto;
+    font-size: 13px;
+    color: var(--ink-mute);
+    font-weight: 500;
+  }
+
+  .block {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 18px;
+    padding: 12px 0;
+    border-top: 1px dashed var(--line);
+  }
+  .block:first-of-type { border-top: none; }
+  .block-time {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    padding-top: 3px;
+  }
+  .block-content .activity {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 3px;
+  }
+  .block-content .notes {
+    color: var(--ink-soft);
+    font-size: 14.5px;
+  }
+
+  .meals {
+    margin-top: 14px;
+    padding: 12px 16px;
+    background: #fdf8f0;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+  }
+  .meals-title {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 6px;
+  }
+  .meal {
+    padding: 4px 0;
+    color: var(--ink-soft);
+  }
+  .meal strong { color: var(--ink); font-weight: 600; }
+
+  /* Extras section */
+  .extras {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  @media (max-width: 720px) { .extras { grid-template-columns: 1fr; } }
+  .extras-block {
+    padding: 24px 32px;
+    border-top: 1px solid var(--line);
+  }
+  .extras-block + .extras-block { border-left: 1px solid var(--line); }
+  @media (max-width: 720px) { .extras-block + .extras-block { border-left: none; } }
+  .extras-block h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 10px;
+  }
+  .extras-block ul {
+    margin: 0; padding-left: 18px;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+  }
+  .extras-block ul li { padding: 3px 0; }
+
+  .budget {
+    padding: 24px 32px;
+    border-top: 1px solid var(--line);
+    background: #fdfbf7;
+    border-bottom-left-radius: var(--radius);
+    border-bottom-right-radius: var(--radius);
+  }
+  .budget h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0 0 14px;
+  }
+  .budget-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 14px;
+  }
+  .budget-item {
+    padding: 12px 14px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .budget-item .label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 3px;
+  }
+  .budget-item .amount {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+  }
+
+  .result-actions {
+    padding: 20px 32px;
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  /* Error */
+  .error {
+    background: #fff1eb;
+    border: 1px solid #f3c2b1;
+    color: #9a2e10;
+    padding: 14px 18px;
+    border-radius: var(--radius-sm);
+    font-size: 14px;
+    margin-top: 16px;
+  }
+
+  /* Footer */
+  footer.site {
+    text-align: center;
+    padding: 30px 20px;
+    color: var(--ink-mute);
+    font-size: 13px;
+    border-top: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  /* Print */
+  @media print {
+    header.site, form#tripForm, .hero, .result-actions, footer.site, .backdrop { display: none !important; }
+    body { background: white; }
+    main { padding: 0; max-width: none; }
+    .card { box-shadow: none; border: none; }
+    .day { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="brand">
+    <div class="brand-mark" aria-hidden="true"></div>
+    <div>
+      <small>Itinera</small>
+      <div>AI Trip Planner</div>
+    </div>
+  </div>
+  <div class="key-status" id="keyStatus" role="status" aria-live="polite">
+    <span class="dot"></span>
+    <span id="keyStatusText">No API key</span>
+    <span id="modelBadge" style="color:var(--ink-mute); font-size:11.5px; padding-left:4px;"></span>
+    <button class="linkish" id="openKey" type="button">Set key</button>
+  </div>
+</header>
+
+<section class="hero">
+  <h1>Plan the trip,<br/><em>skip the spreadsheet.</em></h1>
+  <p class="lead">Tell Itinera where you're going and what you love — it drafts a day-by-day itinerary with activities, meals, and a budget breakdown in under a minute.</p>
+</section>
+
+<main>
+  <form id="tripForm" class="card" autocomplete="off">
+    <div class="form-grid">
+      <div class="field full">
+        <label for="destination">Where are you going?</label>
+        <input type="text" id="destination" placeholder="e.g. Lisbon, Portugal" required />
+      </div>
+
+      <div class="field">
+        <label for="startDate">Start date</label>
+        <input type="date" id="startDate" required />
+      </div>
+
+      <div class="field">
+        <label for="days">Number of days</label>
+        <input type="number" id="days" min="1" max="21" value="5" required />
+      </div>
+
+      <div class="field">
+        <label for="travelers">Travelers</label>
+        <select id="travelers">
+          <option value="Solo">Solo</option>
+          <option value="Couple" selected>Couple</option>
+          <option value="Small group (3–4)">Small group (3–4)</option>
+          <option value="Family with kids">Family with kids</option>
+          <option value="Large group (5+)">Large group (5+)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="budget">Total budget (USD, per person)</label>
+        <input type="number" id="budget" min="0" step="50" placeholder="e.g. 1500" />
+      </div>
+
+      <div class="field full">
+        <label>What are you into? <span style="color:var(--ink-mute); text-transform:none; letter-spacing:0; font-weight:500;">Pick any that apply.</span></label>
+        <div class="chips" id="interestChips">
+          <span class="chip" data-v="Food & local cuisine">Food</span>
+          <span class="chip" data-v="History & culture">History & culture</span>
+          <span class="chip" data-v="Art & museums">Art & museums</span>
+          <span class="chip" data-v="Nature & outdoors">Nature & outdoors</span>
+          <span class="chip" data-v="Adventure & active">Adventure</span>
+          <span class="chip" data-v="Nightlife">Nightlife</span>
+          <span class="chip" data-v="Shopping">Shopping</span>
+          <span class="chip" data-v="Relaxation & wellness">Relaxation</span>
+          <span class="chip" data-v="Photography">Photography</span>
+          <span class="chip" data-v="Off-the-beaten-path">Hidden gems</span>
+          <span class="chip" data-v="Architecture">Architecture</span>
+          <span class="chip" data-v="Family-friendly">Family-friendly</span>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="pace">Travel style</label>
+        <select id="pace">
+          <option value="Budget-conscious">Budget-conscious</option>
+          <option value="Mid-range" selected>Mid-range</option>
+          <option value="Luxury">Luxury</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="intensity">Pace</label>
+        <select id="intensity">
+          <option value="Relaxed, 2–3 activities/day">Relaxed</option>
+          <option value="Balanced, 3–4 activities/day" selected>Balanced</option>
+          <option value="Packed, as much as possible">Packed</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label for="notes">Anything else? <span style="color:var(--ink-mute); text-transform:none; letter-spacing:0; font-weight:500;">(dietary needs, mobility, must-sees, etc.)</span></label>
+        <textarea id="notes" placeholder="e.g. vegetarian, no hostels, really want to see Sintra"></textarea>
+      </div>
+    </div>
+
+    <div class="submit-row">
+      <button type="button" class="btn btn-ghost" id="sampleBtn">Try a sample trip</button>
+      <button type="submit" class="btn btn-primary" id="planBtn">Plan my trip →</button>
+    </div>
+  </form>
+
+  <section id="result" aria-live="polite"></section>
+</main>
+
+<footer class="site">
+  Built with Google Gemini + human curiosity · <a href="#" id="aboutLink" style="color:inherit;">About this project</a>
+</footer>
+
+<!-- API key modal -->
+<div class="backdrop" id="keyModal" role="dialog" aria-modal="true" aria-labelledby="keyModalTitle">
+  <div class="modal">
+    <h2 id="keyModalTitle">Connect your Gemini key</h2>
+    <p>Itinera calls <strong>Google Gemini</strong> directly from your browser. You'll need a free API key (takes about 60 seconds).</p>
+    <ol>
+      <li>Visit <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">aistudio.google.com/app/apikey</a> and sign in with a Google account.</li>
+      <li>Click <strong>Create API key</strong> and copy it.</li>
+      <li>Paste it below. It stays in your browser — nothing is sent anywhere except to Google.</li>
+    </ol>
+    <input type="password" id="apiKeyInput" placeholder="AIza…" autocomplete="off" />
+    <div style="margin-top:14px;">
+      <label for="modelSelect" style="display:block; margin-bottom:6px;">Model</label>
+      <select id="modelSelect">
+        <option value="gemini-2.5-flash">Gemini 2.5 Flash — recommended (250/day free)</option>
+        <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite — highest daily limit (1,000/day free)</option>
+        <option value="gemini-2.5-pro">Gemini 2.5 Pro — best quality (100/day free)</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:18px;">
+      <button type="button" class="btn btn-ghost" id="closeKey">Cancel</button>
+      <button type="button" class="btn btn-primary" id="saveKey">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- About modal -->
+<div class="backdrop" id="aboutModal" role="dialog" aria-modal="true">
+  <div class="modal">
+    <h2>About Itinera</h2>
+    <p style="margin-bottom:10px;">A final project for MSB 490R exploring what GenAI can do when you give it a focused, well-prompted role.</p>
+    <p style="margin-bottom:10px;">Itinera is a single-page web app. The UI was built by a human with Claude as a pair-programmer; every trip plan is generated live by <strong>Google Gemini 2.5</strong> using structured JSON output so it can be rendered into clean day-cards rather than a wall of text.</p>
+    <p style="margin-bottom:18px; color:var(--ink-mute); font-size:13px;">Travel plans are AI-generated suggestions — always verify hours, prices, and availability before booking.</p>
+    <div style="display:flex; justify-content:flex-end;">
+      <button type="button" class="btn btn-primary" id="closeAbout">Got it</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Itinera — AI Trip Planner
+   ------------------------------------------------------------
+   A single-file web app that plans personalized travel itineraries
+   using Google Gemini's free API. All state lives in the browser;
+   nothing is sent to any server except the Gemini endpoint.
+   ============================================================ */
+
+const STORAGE_KEY = 'itinera.geminiKey.v1';
+const MODEL_STORAGE_KEY = 'itinera.model.v1';
+// Free-tier models as of April 2026. gemini-2.0-flash is deprecated.
+//   gemini-2.5-flash:      higher quality, 10 RPM / 250 requests per day free
+//   gemini-2.5-flash-lite: cheaper/faster, 15 RPM / 1000 requests per day free
+const MODELS = {
+  'gemini-2.5-flash':       { label: 'Gemini 2.5 Flash (recommended)', rpd: 250 },
+  'gemini-2.5-flash-lite':  { label: 'Gemini 2.5 Flash-Lite (higher daily limit)', rpd: 1000 },
+  'gemini-2.5-pro':         { label: 'Gemini 2.5 Pro (best, low free-tier limit)', rpd: 100 }
+};
+const DEFAULT_MODEL = 'gemini-2.5-flash';
+function getModel() {
+  try { return localStorage.getItem(MODEL_STORAGE_KEY) || DEFAULT_MODEL; }
+  catch { return DEFAULT_MODEL; }
+}
+function setModel(m) { try { localStorage.setItem(MODEL_STORAGE_KEY, m); } catch {} }
+const ENDPOINT = (model, key) =>
+  `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+
+// ---------- DOM refs ----------
+const $ = (id) => document.getElementById(id);
+const keyModal = $('keyModal');
+const aboutModal = $('aboutModal');
+const form = $('tripForm');
+const result = $('result');
+const planBtn = $('planBtn');
+const keyStatusEl = $('keyStatus');
+const keyStatusText = $('keyStatusText');
+
+// ---------- API key handling ----------
+function loadKey() { try { return localStorage.getItem(STORAGE_KEY) || ''; } catch { return ''; } }
+function saveKey(k) { try { localStorage.setItem(STORAGE_KEY, k); } catch {} }
+function clearKey() { try { localStorage.removeItem(STORAGE_KEY); } catch {} }
+
+function updateKeyStatus() {
+  const k = loadKey();
+  if (k) {
+    keyStatusEl.classList.add('ok');
+    keyStatusText.textContent = 'Key connected';
+    $('openKey').textContent = 'Change';
+  } else {
+    keyStatusEl.classList.remove('ok');
+    keyStatusText.textContent = 'No API key';
+    $('openKey').textContent = 'Set key';
+  }
+  updateModelStatus();
+}
+function updateModelStatus() {
+  const m = getModel();
+  const short = m.replace('gemini-', '').replace('-', ' ');
+  const badge = $('modelBadge');
+  if (badge) badge.textContent = '· ' + short;
+}
+updateKeyStatus();
+
+$('openKey').addEventListener('click', () => {
+  $('apiKeyInput').value = loadKey();
+  $('modelSelect').value = getModel();
+  keyModal.classList.add('open');
+  setTimeout(() => $('apiKeyInput').focus(), 50);
+});
+$('closeKey').addEventListener('click', () => keyModal.classList.remove('open'));
+$('saveKey').addEventListener('click', () => {
+  const k = $('apiKeyInput').value.trim();
+  if (k) saveKey(k); else clearKey();
+  const m = $('modelSelect').value;
+  if (m && MODELS[m]) setModel(m);
+  keyModal.classList.remove('open');
+  updateKeyStatus();
+});
+keyModal.addEventListener('click', (e) => { if (e.target === keyModal) keyModal.classList.remove('open'); });
+
+$('aboutLink').addEventListener('click', (e) => { e.preventDefault(); aboutModal.classList.add('open'); });
+$('closeAbout').addEventListener('click', () => aboutModal.classList.remove('open'));
+aboutModal.addEventListener('click', (e) => { if (e.target === aboutModal) aboutModal.classList.remove('open'); });
+
+// ---------- Interest chips ----------
+const chipsEl = $('interestChips');
+chipsEl.addEventListener('click', (e) => {
+  const chip = e.target.closest('.chip');
+  if (chip) chip.classList.toggle('active');
+});
+function selectedInterests() {
+  return [...chipsEl.querySelectorAll('.chip.active')].map(c => c.dataset.v);
+}
+
+// ---------- Sample prefill ----------
+$('sampleBtn').addEventListener('click', () => {
+  $('destination').value = 'Lisbon, Portugal';
+  const d = new Date(); d.setMonth(d.getMonth() + 2);
+  $('startDate').value = d.toISOString().slice(0, 10);
+  $('days').value = 5;
+  $('travelers').value = 'Couple';
+  $('budget').value = 1500;
+  $('pace').value = 'Mid-range';
+  $('intensity').value = 'Balanced, 3–4 activities/day';
+  $('notes').value = 'Vegetarian-friendly, love sunset viewpoints, want to do a day trip to Sintra.';
+  const want = new Set(['Food & local cuisine','History & culture','Architecture','Photography','Off-the-beaten-path']);
+  chipsEl.querySelectorAll('.chip').forEach(c => {
+    c.classList.toggle('active', want.has(c.dataset.v));
+  });
+  window.scrollTo({ top: form.offsetTop - 20, behavior: 'smooth' });
+});
+
+// default start date = two weeks out
+(function () {
+  const d = new Date(); d.setDate(d.getDate() + 14);
+  $('startDate').value = d.toISOString().slice(0, 10);
+})();
+
+// ---------- Prompt construction ----------
+function buildUserPrompt(t) {
+  return `Plan a ${t.days}-day trip for a ${t.travelers.toLowerCase()} to ${t.destination}, starting ${t.startDate}.
+
+Traveler profile:
+- Style: ${t.pace}
+- Pace: ${t.intensity}
+- Interests: ${t.interests.length ? t.interests.join(', ') : 'flexible, open to suggestions'}
+- Total budget per person: ${t.budget ? '$' + t.budget + ' USD' : 'flexible'}
+- Extra notes: ${t.notes || 'none'}
+
+Produce a concrete, realistic day-by-day plan. Use specific neighborhood names, real restaurant/site names that actually exist in ${t.destination}, and honest cost estimates in USD. Activities should be geographically clustered within each day to minimize transit. Respect any dietary or accessibility notes. If the destination/dates are a poor match (weather, closures, seasons), mention it in the overview and adjust.`;
+}
+
+const SYSTEM_INSTRUCTION = `You are Itinera, a seasoned travel planner who knows the world intimately.
+You write crisp, specific, warm, practical itineraries.
+You never invent attractions, restaurants, or neighborhoods. If unsure about a specific name, use a category description (e.g., "a neighborhood café in Alfama") rather than fabricating.
+All currency figures should be realistic USD estimates.
+Your response must strictly conform to the provided JSON schema — no markdown, no commentary, just JSON.`;
+
+// Schema for Gemini structured output
+const RESPONSE_SCHEMA = {
+  type: "OBJECT",
+  properties: {
+    title: { type: "STRING", description: "A short, vivid trip title." },
+    overview: { type: "STRING", description: "2–4 sentence intro framing the trip." },
+    bestTimeNote: { type: "STRING", description: "One sentence about weather/timing for these dates." },
+    estimatedTotalCost: { type: "STRING", description: "Per-person total estimate, e.g. '$1,450'." },
+    days: {
+      type: "ARRAY",
+      items: {
+        type: "OBJECT",
+        properties: {
+          day: { type: "INTEGER" },
+          title: { type: "STRING", description: "Short theme of the day." },
+          morning: {
+            type: "OBJECT",
+            properties: {
+              activity: { type: "STRING" },
+              notes: { type: "STRING" }
+            },
+            required: ["activity", "notes"]
+          },
+          afternoon: {
+            type: "OBJECT",
+            properties: {
+              activity: { type: "STRING" },
+              notes: { type: "STRING" }
+            },
+            required: ["activity", "notes"]
+          },
+          evening: {
+            type: "OBJECT",
+            properties: {
+              activity: { type: "STRING" },
+              notes: { type: "STRING" }
+            },
+            required: ["activity", "notes"]
+          },
+          meals: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                type: { type: "STRING", description: "breakfast | lunch | dinner" },
+                suggestion: { type: "STRING" },
+                notes: { type: "STRING" }
+              },
+              required: ["type", "suggestion"]
+            }
+          },
+          estimatedCost: { type: "STRING", description: "Per-person estimate for the day, e.g. '$120'." }
+        },
+        required: ["day", "title", "morning", "afternoon", "evening", "meals", "estimatedCost"]
+      }
+    },
+    packingEssentials: { type: "ARRAY", items: { type: "STRING" } },
+    localTips: { type: "ARRAY", items: { type: "STRING" } },
+    budgetBreakdown: {
+      type: "OBJECT",
+      properties: {
+        accommodation: { type: "STRING" },
+        food: { type: "STRING" },
+        activities: { type: "STRING" },
+        transport: { type: "STRING" },
+        buffer: { type: "STRING" }
+      },
+      required: ["accommodation", "food", "activities", "transport", "buffer"]
+    }
+  },
+  required: ["title", "overview", "bestTimeNote", "estimatedTotalCost", "days", "packingEssentials", "localTips", "budgetBreakdown"]
+};
+
+// ---------- Gemini call ----------
+async function generateItinerary(tripInput) {
+  const key = loadKey();
+  if (!key) throw new Error('missing_key');
+
+  const body = {
+    systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+    contents: [{ role: 'user', parts: [{ text: buildUserPrompt(tripInput) }] }],
+    generationConfig: {
+      temperature: 0.85,
+      topP: 0.95,
+      maxOutputTokens: 8192,
+      responseMimeType: 'application/json',
+      responseSchema: RESPONSE_SCHEMA
+    }
+  };
+
+  const res = await fetch(ENDPOINT(getModel(), key), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  if (!res.ok) {
+    let detail = '';
+    try { const j = await res.json(); detail = j?.error?.message || ''; } catch {}
+    if (res.status === 400 && /API key not valid/i.test(detail)) throw new Error('bad_key');
+    if (res.status === 404 || /not found|not supported|deprecat/i.test(detail)) {
+      throw new Error(`model_unavailable:${detail}`);
+    }
+    if (res.status === 429) throw new Error(`rate_limited:${detail}`);
+    throw new Error(`api_error:${res.status}:${detail || res.statusText}`);
+  }
+
+  const data = await res.json();
+  const text = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+  if (!text) throw new Error('empty_response');
+  try {
+    return JSON.parse(text);
+  } catch {
+    // Fallback: try to extract the first {...} block
+    const m = text.match(/\{[\s\S]*\}/);
+    if (m) return JSON.parse(m[0]);
+    throw new Error('invalid_json');
+  }
+}
+
+// ---------- Loading animation ----------
+const LOADING_MESSAGES = [
+  'Packing your suitcase…',
+  'Asking locals for tips…',
+  'Checking opening hours…',
+  'Booking imaginary reservations…',
+  'Crossing off tourist traps…',
+  'Mapping scenic routes…',
+  'Tasting local pastries…',
+  'Double-checking your budget…'
+];
+let loadingTimer = null;
+function startLoading() {
+  result.innerHTML = `
+    <div class="card loading" id="loadingBox">
+      <div class="pin" aria-hidden="true"></div>
+      <div class="loading-message" id="loadingMsg">${LOADING_MESSAGES[0]}</div>
+    </div>`;
+  let i = 0;
+  loadingTimer = setInterval(() => {
+    i = (i + 1) % LOADING_MESSAGES.length;
+    const el = $('loadingMsg');
+    if (!el) return;
+    el.style.opacity = 0;
+    setTimeout(() => { el.textContent = LOADING_MESSAGES[i]; el.style.opacity = 1; }, 200);
+  }, 2200);
+}
+function stopLoading() { if (loadingTimer) { clearInterval(loadingTimer); loadingTimer = null; } }
+
+// ---------- Rendering ----------
+function escapeHTML(s) {
+  return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+function renderDayBlock(label, block) {
+  if (!block || !block.activity) return '';
+  return `
+    <div class="block">
+      <div class="block-time">${label}</div>
+      <div class="block-content">
+        <div class="activity">${escapeHTML(block.activity)}</div>
+        <div class="notes">${escapeHTML(block.notes || '')}</div>
+      </div>
+    </div>`;
+}
+function renderItinerary(plan, tripInput) {
+  const days = plan.days || [];
+  const dayHtml = days.map((d, idx) => `
+    <div class="day" style="animation-delay:${idx * 90}ms">
+      <div class="day-head">
+        <div class="day-num"><small>Day</small>${d.day ?? idx + 1}</div>
+        <div class="day-title">${escapeHTML(d.title || '')}</div>
+        ${d.estimatedCost ? `<div class="day-cost">~${escapeHTML(d.estimatedCost)}</div>` : ''}
+      </div>
+      ${renderDayBlock('Morning', d.morning)}
+      ${renderDayBlock('Afternoon', d.afternoon)}
+      ${renderDayBlock('Evening', d.evening)}
+      ${d.meals && d.meals.length ? `
+        <div class="meals">
+          <div class="meals-title">Meals</div>
+          ${d.meals.map(m => `
+            <div class="meal"><strong>${escapeHTML((m.type||'').replace(/^./, c=>c.toUpperCase()))}:</strong> ${escapeHTML(m.suggestion||'')}${m.notes ? ` — <span>${escapeHTML(m.notes)}</span>`:''}</div>
+          `).join('')}
+        </div>` : ''}
+    </div>`).join('');
+
+  const bb = plan.budgetBreakdown || {};
+  const budgetItems = [
+    ['Stay', bb.accommodation],
+    ['Food', bb.food],
+    ['Activities', bb.activities],
+    ['Transport', bb.transport],
+    ['Buffer', bb.buffer]
+  ].filter(([, v]) => v);
+
+  result.innerHTML = `
+    <div class="card" id="planCard">
+      <div class="result-header">
+        <h2>${escapeHTML(plan.title || 'Your trip')}</h2>
+        <p class="overview">${escapeHTML(plan.overview || '')}</p>
+        <div class="meta-row">
+          ${tripInput.destination ? `<span class="pill">📍 ${escapeHTML(tripInput.destination)}</span>`:''}
+          <span class="pill">🗓️ ${escapeHTML(tripInput.days)} days · ${escapeHTML(tripInput.startDate)}</span>
+          ${plan.estimatedTotalCost ? `<span class="pill">💵 ~${escapeHTML(plan.estimatedTotalCost)} / person</span>`:''}
+          ${plan.bestTimeNote ? `<span class="pill">☀️ ${escapeHTML(plan.bestTimeNote)}</span>`:''}
+        </div>
+      </div>
+
+      <div class="days">${dayHtml}</div>
+
+      <div class="extras">
+        <div class="extras-block">
+          <h3>Packing essentials</h3>
+          <ul>${(plan.packingEssentials||[]).map(t=>`<li>${escapeHTML(t)}</li>`).join('')}</ul>
+        </div>
+        <div class="extras-block">
+          <h3>Local tips</h3>
+          <ul>${(plan.localTips||[]).map(t=>`<li>${escapeHTML(t)}</li>`).join('')}</ul>
+        </div>
+      </div>
+
+      ${budgetItems.length ? `
+        <div class="budget">
+          <h3>Budget breakdown (per person)</h3>
+          <div class="budget-grid">
+            ${budgetItems.map(([l,v]) => `
+              <div class="budget-item">
+                <div class="label">${escapeHTML(l)}</div>
+                <div class="amount">${escapeHTML(v)}</div>
+              </div>`).join('')}
+          </div>
+        </div>` : ''}
+
+      <div class="result-actions">
+        <button class="btn btn-ghost" onclick="window.print()">Print / Save as PDF</button>
+        <button class="btn btn-ghost" id="downloadJson">Download JSON</button>
+        <button class="btn btn-primary" id="replan">Plan another trip</button>
+      </div>
+    </div>`;
+
+  $('replan').addEventListener('click', () => {
+    result.innerHTML = '';
+    window.scrollTo({ top: form.offsetTop - 20, behavior: 'smooth' });
+  });
+  $('downloadJson').addEventListener('click', () => {
+    const blob = new Blob([JSON.stringify(plan, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `itinera-${(tripInput.destination || 'trip').replace(/[^a-z0-9]+/gi,'-').toLowerCase()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  window.scrollTo({ top: result.offsetTop - 20, behavior: 'smooth' });
+}
+
+function renderError(msg, action) {
+  result.innerHTML = `
+    <div class="card" style="padding:32px;">
+      <div class="error" style="white-space:pre-wrap;">${escapeHTML(msg)}</div>
+      ${action ? `<div style="margin-top:16px; text-align:right;"><button class="btn btn-primary" id="errAction">${escapeHTML(action.label)}</button></div>` : ''}
+    </div>`;
+  if (action) $('errAction').addEventListener('click', action.fn);
+}
+
+// ---------- Form submit ----------
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  if (!loadKey()) {
+    $('apiKeyInput').value = '';
+    keyModal.classList.add('open');
+    setTimeout(() => $('apiKeyInput').focus(), 50);
+    return;
+  }
+
+  const tripInput = {
+    destination: $('destination').value.trim(),
+    startDate: $('startDate').value,
+    days: parseInt($('days').value, 10) || 5,
+    travelers: $('travelers').value,
+    budget: $('budget').value ? parseInt($('budget').value, 10) : null,
+    interests: selectedInterests(),
+    pace: $('pace').value,
+    intensity: $('intensity').value,
+    notes: $('notes').value.trim()
+  };
+
+  if (!tripInput.destination) return;
+
+  planBtn.disabled = true;
+  startLoading();
+
+  try {
+    const plan = await generateItinerary(tripInput);
+    stopLoading();
+    renderItinerary(plan, tripInput);
+  } catch (err) {
+    stopLoading();
+    console.error(err);
+    if (err.message === 'missing_key') {
+      renderError('No API key yet. Click "Set key" in the top right to connect your free Gemini key.', null);
+    } else if (err.message === 'bad_key') {
+      renderError('That API key was rejected by Google. Double-check it and try again.', {
+        label: 'Re-enter key',
+        fn: () => { $('apiKeyInput').value = ''; keyModal.classList.add('open'); }
+      });
+    } else if (err.message.startsWith('rate_limited')) {
+      const detail = err.message.slice('rate_limited:'.length).trim();
+      const isDaily = /daily|per day|RPD|quota.*day/i.test(detail);
+      const currentModel = getModel();
+      const betterModel = currentModel === 'gemini-2.5-flash-lite' ? null : 'gemini-2.5-flash-lite';
+      let msg = `Google returned a rate-limit (429). ${isDaily ? 'This looks like a DAILY limit — it resets at midnight Pacific.' : 'This is a per-minute or per-token limit — wait ~60 seconds and retry.'}`;
+      if (detail) msg += `\n\nGoogle said: ${detail}`;
+      if (betterModel) msg += `\n\nTip: "${MODELS[betterModel].label}" has a higher free-tier daily limit.`;
+      renderError(msg, betterModel ? {
+        label: `Switch to ${MODELS[betterModel].label.split(' (')[0]}`,
+        fn: () => { setModel(betterModel); result.innerHTML = ''; updateModelStatus(); }
+      } : null);
+    } else if (err.message.startsWith('model_unavailable')) {
+      const detail = err.message.slice('model_unavailable:'.length).trim();
+      renderError(`The selected model isn't available: ${detail || 'unknown reason'}. Falling back to the recommended default.`, {
+        label: 'Use default model',
+        fn: () => { setModel(DEFAULT_MODEL); result.innerHTML = ''; updateModelStatus(); }
+      });
+    } else if (err.message === 'invalid_json') {
+      renderError('Gemini returned something I couldn\'t parse. Try regenerating.', null);
+    } else if (err.message.startsWith('api_error:')) {
+      const [, code, detail] = err.message.split(':');
+      renderError(`Gemini returned an error (${code}): ${detail || 'unknown'}`, null);
+    } else {
+      renderError('Something went wrong. Check your network connection and the browser console.', null);
+    }
+  } finally {
+    planBtn.disabled = false;
+  }
+});
+
+// Close modals on Escape
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    keyModal.classList.remove('open');
+    aboutModal.classList.remove('open');
+  }
+});
+</script>
+</body>
+</html>
